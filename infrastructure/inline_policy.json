@@ -1,0 +1,53 @@
+{
+"Version": "2012-10-17",
+"Statement": [
+{
+"Sid": "RekognitionAccess",
+"Effect": "Allow",
+"Action": [
+"rekognition:CompareFaces",
+"rekognition:DetectFaces",
+"rekognition:SearchFacesByImage",
+"rekognition:IndexFaces"
+],
+"Resource": ""
+},
+{
+"Sid": "S3Access",
+"Effect": "Allow",
+"Action": [
+"s3:GetObject",
+"s3:PutObject"
+],
+"Resource": [
+"arn:aws:s3:::YOUR_BUCKET_NAME",
+"arn:aws:s3:::YOUR_BUCKET_NAME/*"
+]
+},
+{
+"Sid": "DynamoDBAccess",
+"Effect": "Allow",
+"Action": [
+"dynamodb:GetItem",
+"dynamodb:PutItem",
+"dynamodb:Scan",
+"dynamodb:Query"
+],
+"Resource": [
+"arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/Students",
+"arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/Attendance",
+"arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/Attendance/index/*"
+]
+},
+{
+"Sid": "CloudWatchLogs",
+"Effect": "Allow",
+"Action": [
+"logs:CreateLogGroup",
+"logs:CreateLogStream",
+"logs:PutLogEvents"
+],
+"Resource": ""
+}
+]
+}

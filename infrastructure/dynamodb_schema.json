@@ -1,0 +1,58 @@
+{
+  "Students": {
+    "TableName": "Students",
+    "KeySchema": [
+      { "AttributeName": "studentId", "KeyType": "HASH" }
+    ],
+    "AttributeDefinitions": [
+      { "AttributeName": "studentId", "AttributeType": "S" }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "SampleItem": {
+      "studentId": "STU001",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "faceId": "abc123-rekognition-face-id",
+      "s3ImageKey": "students/STU001.jpg",
+      "registeredAt": "2024-01-15T10:30:00Z"
+    }
+  },
+  "Attendance": {
+    "TableName": "Attendance",
+    "KeySchema": [
+      { "AttributeName": "attendanceId", "KeyType": "HASH" }
+    ],
+    "AttributeDefinitions": [
+      { "AttributeName": "attendanceId", "AttributeType": "S" },
+      { "AttributeName": "date", "AttributeType": "S" },
+      { "AttributeName": "studentId", "AttributeType": "S" }
+    ],
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "date-index",
+        "KeySchema": [
+          { "AttributeName": "date", "KeyType": "HASH" }
+        ],
+        "Projection": { "ProjectionType": "ALL" }
+      },
+      {
+        "IndexName": "studentId-index",
+        "KeySchema": [
+          { "AttributeName": "studentId", "KeyType": "HASH" }
+        ],
+        "Projection": { "ProjectionType": "ALL" }
+      }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "SampleItem": {
+      "attendanceId": "ATT-2024-01-15-STU001",
+      "studentId": "STU001",
+      "studentName": "John Doe",
+      "date": "2024-01-15",
+      "timestamp": "2024-01-15T09:05:23Z",
+      "confidence": 98.76,
+      "classroomImageKey": "classroom/2024-01-15T09:05:00Z.jpg",
+      "status": "present"
+    }
+  }
+}

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #333;
+    }
+
+    header {
+      background: #1a73e8;
+      color: white;
+      padding: 16px 32px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    nav {
+      display: flex;
+      background: #fff;
+      border-bottom: 2px solid #e0e0e0;
+      padding: 0 32px;
+    }
+
+    nav button {
+      padding: 14px 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: #555;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    nav button.active {
+      color: #1a73e8;
+      border-bottom-color: #1a73e8;
+      font-weight: 600;
+    }
+
+    .tab { display: none; padding: 32px; max-width: 700px; margin: 0 auto; }
+    .tab.active { display: block; }
+
+    h2 { margin-bottom: 20px; font-size: 1.2rem; color: #222; }
+
+    .form-group { margin-bottom: 16px; }
+
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 500; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+
+    input:focus { outline: none; border-color: #1a73e8; }
+
+    button.btn {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    button.btn:hover { background: #1558b0; }
+    button.btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    .preview {
+      margin-top: 12px;
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 8px;
+      display: none;
+      border: 1px solid #ddd;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.success { background: #e6f4ea; color: #2d6a4f; border: 1px solid #b7dfca; }
+    .alert.error   { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c6; }
+    .alert.info    { background: #e8f0fe; color: #1a73e8; border: 1px solid #c5d8fc; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    th {
+      background: #1a73e8;
+      color: white;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.88rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7f9ff; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge.present { background: #e6f4ea; color: #2d6a4f; }
+
+    .recognized-card {
+      background: white;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 10px;
+      border-left: 4px solid #1a73e8;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      font-size: 0.9rem;
+    }
+
+    .recognized-card .conf {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .filter-row .form-group { flex: 1; min-width: 160px; margin-bottom: 0; }
+
+    #recordCount {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>🎓 AI Student Attendance System</header>
+
+<nav>
+  <button class="active" onclick="switchTab('register', this)">Register Student</button>
+  <button onclick="switchTab('recognize', this)">Take Attendance</button>
+  <button onclick="switchTab('attendance', this)">View Attendance</button>
+</nav>
+
+<!-- ─── TAB 1: Register Student ─── -->
+<div id="tab-register" class="tab active">
+  <h2>Register New Student</h2>
+  <div class="form-group">
+    <label>Student ID</label>
+    <input type="text" id="reg-id" placeholder="e.g. STU001" />
+  </div>
+  <div class="form-group">
+    <label>Full Name</label>
+    <input type="text" id="reg-name" placeholder="e.g. John Doe" />
+  </div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="reg-email" placeholder="e.g. john@example.com" />
+  </div>
+  <div class="form-group">
+    <label>Face Photo (clear frontal image)</label>
+    <input type="file" id="reg-image" accept="image/jpeg,image/png" onchange="previewImage(this, 'reg-preview')" />
+    <img id="reg-preview" class="preview" />
+  </div>
+  <button class="btn" id="reg-btn" onclick="registerStudent()">Register Student</button>
+  <div id="reg-alert" class="alert"></div>
+</div>
+
+<!-- ─── TAB 2: Take Attendance ─── -->
+<div id="tab-recognize" class="tab">
+  <h2>Take Attendance (Classroom Photo)</h2>
+  <div class="form-group">
+    <label>Upload Classroom Image</label>
+    <input type="file" id="rec-image" accept="image/jpeg,image/png" onchange="previewImage(this, 'rec-preview')" />
+    <img id="rec-preview" class="preview" />
+  </div>
+  <button class="btn" id="rec-btn" onclick="recognizeFaces()">Recognize & Mark Attendance</button>
+  <div id="rec-alert" class="alert"></div>
+  <div id="rec-results"></div>
+</div>
+
+<!-- ─── TAB 3: View Attendance ─── -->
+<div id="tab-attendance" class="tab">
+  <h2>Attendance Records</h2>
+  <div class="filter-row">
+    <div class="form-group">
+      <label>Filter by Date</label>
+      <input type="date" id="filter-date" />
+    </div>
+    <div class="form-group">
+      <label>Filter by Student ID</label>
+      <input type="text" id="filter-student" placeholder="e.g. STU001" />
+    </div>
+    <button class="btn" onclick="fetchAttendance()">Search</button>
+    <button class="btn" style="background:#6c757d" onclick="clearFilters()">All Records</button>
+  </div>
+  <div id="att-alert" class="alert"></div>
+  <div id="recordCount"></div>
+  <div id="att-table"></div>
+</div>
+
+<script>
+  // ─── CONFIG ───────────────────────────────────────────────────────────────
+  const API_BASE = "https://YOUR_API_GATEWAY_ID.execute-api.YOUR_REGION.amazonaws.com/prod";
+  // ─────────────────────────────────────────────────────────────────────────
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    btn.classList.add("active");
+    if (name === "attendance") fetchAttendance();
+  }
+
+  function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+      preview.src = URL.createObjectURL(input.files[0]);
+      preview.style.display = "block";
+    }
+  }
+
+  function showAlert(id, type, msg) {
+    const el = document.getElementById(id);
+    el.className = `alert ${type}`;
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function setLoading(btnId, loading, defaultText) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.textContent = loading ? "Processing…" : defaultText;
+  }
+
+  async function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]); // strip data:...;base64,
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function isSupportedImage(file) {
+    if (!file) return false;
+    return file.type === "image/jpeg" || file.type === "image/png";
+  }
+
+  // ─── Register Student ────────────────────────────────────────────────────
+  async function registerStudent() {
+    const studentId = document.getElementById("reg-id").value.trim();
+    const name      = document.getElementById("reg-name").value.trim();
+    const email     = document.getElementById("reg-email").value.trim();
+    const imageFile = document.getElementById("reg-image").files[0];
+
+    if (!studentId || !name || !email || !imageFile) {
+      return showAlert("reg-alert", "error", "All fields including a photo are required.");
+    }
+    if (!isSupportedImage(imageFile)) {
+      return showAlert("reg-alert", "error", "Only JPEG/PNG images are supported.");
+    }
+
+    setLoading("reg-btn", true, "Register Student");
+    try {
+      const image = await fileToBase64(imageFile);
+      const res = await fetch(`${API_BASE}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId, name, email, image }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showAlert("reg-alert", "success", `✅ ${data.message}`);
+        document.getElementById("reg-id").value = "";
+        document.getElementById("reg-name").value = "";
+        document.getElementById("reg-email").value = "";
+        document.getElementById("reg-image").value = "";
+        document.getElementById("reg-preview").style.display = "none";
+      } else {
+        showAlert("reg-alert", "error", `❌ ${data.error}`);
+      }
+    } catch (err) {
+      showAlert("reg-alert", "error", "Network error. Check API_BASE URL.");
+    } finally {
+      setLoading("reg-btn", false, "Register Student");
+    }
+  }
+
+  // ─── Recognize Faces ─────────────────────────────────────────────────────
+  async function recognizeFaces() {
+    const imageFile = document.getElementById("rec-image").files[0];
+    if (!imageFile) return showAlert("rec-alert", "error", "Please upload a classroom image.");
+    if (!isSupportedImage(imageFile)) return showAlert("rec-alert", "error", "Only JPEG/PNG images are supported.");
+
+    setLoading("rec-btn", true, "Recognize & Mark Attendance");
+    document.getElementById("rec-results").innerHTML = "";
+    document.getElementById("rec-alert").style.display = "none";
+
+    try {
+      const image = await fileToBase64(imageFile);
+      const res = await fetch(`${API_BASE}/recognize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        const errText = data?.details ? `${data.error} (${data.details})` : (data?.error || "Recognition failed");
+        return showAlert("rec-alert", "error", `❌ ${errText}`);
+      }
+
+      const recognizedCount = Array.isArray(data.recognized) ? data.recognized.length : 0;
+      const totalFaces = Number.isFinite(data.total) ? data.total : 0;
+      const unrecognizedCount = Number.isFinite(data.unrecognized)
+        ? data.unrecognized
+        : Math.max(0, totalFaces - recognizedCount);
+
+      showAlert("rec-alert", "info",
+        `📊 Detected ${totalFaces} face(s) — ${recognizedCount} recognized, ${unrecognizedCount} unrecognized.`
+      );
+
+      const container = document.getElementById("rec-results");
+      if (recognizedCount === 0) {
+        container.innerHTML = "<p style='margin-top:12px;color:#888'>No registered students found in this image.</p>";
+        return;
+      }
+
+      data.recognized.forEach(s => {
+        const card = document.createElement("div");
+        card.className = "recognized-card";
+        card.innerHTML = `
+          <strong>${s.name}</strong> (${s.studentId})
+          ${s.alreadyMarked ? '<span style="color:#e67e22"> — already marked today</span>' : '<span style="color:#2d6a4f"> — ✅ marked present</span>'}
+          <div class="conf">Confidence: ${s.confidence}%</div>
+        `;
+        container.appendChild(card);
+      });
+
+    } catch (err) {
+      showAlert("rec-alert", "error", "Network error. Check API_BASE URL.");
+    } finally {
+      setLoading("rec-btn", false, "Recognize & Mark Attendance");
+    }
+  }
+
+  // ─── Fetch Attendance ─────────────────────────────────────────────────────
+  async function fetchAttendance() {
+    const date      = document.getElementById("filter-date").value;
+    const studentId = document.getElementById("filter-student").value.trim();
+
+    let url = `${API_BASE}/attendance`;
+    const params = new URLSearchParams();
+    if (date) params.append("date", date);
+    if (studentId) params.append("studentId", studentId);
+    if (params.toString()) url += "?" + params.toString();
+
+    document.getElementById("att-alert").style.display = "none";
+    document.getElementById("att-table").innerHTML = "";
+    document.getElementById("recordCount").textContent = "Loading…";
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (!res.ok) {
+        document.getElementById("recordCount").textContent = "";
+        return showAlert("att-alert", "error", `❌ ${data.error}`);
+      }
+
+      document.getElementById("recordCount").textContent = `${data.count} record(s) found`;
+
+      if (data.count === 0) {
+        document.getElementById("att-table").innerHTML =
+          "<p style='margin-top:12px;color:#888'>No attendance records found.</p>";
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Confidence</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+      `;
+      const tbody = document.createElement("tbody");
+      data.records.forEach(r => {
+        const time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString() : "—";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.studentId}</td>
+          <td>${r.studentName}</td>
+          <td>${r.date}</td>
+          <td>${time}</td>
+          <td>${parseFloat(r.confidence).toFixed(1)}%</td>
+          <td><span class="badge present">${r.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      document.getElementById("att-table").appendChild(table);
+
+    } catch (err) {
+      document.getElementById("recordCount").textContent = "";
+      showAlert("att-alert", "error", "Network error. Check API_BASE URL.");
+    }
+  }
+
+  function clearFilters() {
+    document.getElementById("filter-date").value = "";
+    document.getElementById("filter-student").value = "";
+    fetchAttendance();
+  }
+</script>
+</body>
+</html>
