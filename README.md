@@ -20,12 +20,6 @@ API Gateway (REST)
 
 ---
 
-## Java Hands-on Lab
-
-The standalone Spring Boot Student REST CRUD project for Day 01 is in [Day-01-Spring-REST](Day-01-Spring-REST/README.md).
-
----
-
 ## Step-by-Step Setup
 
 ### Step 1 — Create S3 Bucket
